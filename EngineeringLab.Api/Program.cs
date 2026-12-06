@@ -6,6 +6,18 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Custom request logging middleware
+app.Use(async (context, next) =>
+{
+    Console.WriteLine(
+        $"--> Incoming: {context.Request.Method} {context.Request.Path}");
+
+    await next();
+
+    Console.WriteLine(
+        $"<-- Outgoing: {context.Response.StatusCode}");
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
