@@ -1,4 +1,16 @@
+using EngineeringLab.Api.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddTransient<TransientProbe>();
+
+builder.Services.AddScoped<ScopedProbe>();
+
+builder.Services.AddSingleton<SingletonProbe>();
+
+builder.Services.AddScoped<IOrderRepository, InMemoryOrderRepository>();
+
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -44,6 +56,47 @@ app.MapGet("/weatherforecast", () =>
     return forecast;
 })
 .WithName("GetWeatherForecast");
+
+app.MapGet("/di-test", (
+    TransientProbe transient1,
+    TransientProbe transient2,
+    ScopedProbe scoped1,
+    ScopedProbe scoped2,
+    SingletonProbe singleton1,
+    SingletonProbe singleton2) =>
+{
+    return Results.Ok(new
+    {
+        Transient = new
+        {
+            First = transient1.Id,
+            Second = transient2.Id
+        },
+
+        Scoped = new
+        {
+            First = scoped1.Id,
+            Second = scoped2.Id
+        },
+
+        Singleton = new
+        {
+            First = singleton1.Id,
+            Second = singleton2.Id
+        }
+    });
+});
+
+app.MapGet("/orders/{id}", (int id, IOrderService orderService) =>
+{
+    var status = orderService.GetOrderStatus(id);
+
+    return Results.Ok(new
+    {
+        OrderId = id,
+        Status = status
+    });
+});
 
 app.Run();
 
